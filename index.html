@@ -120,7 +120,7 @@
 </div></section>
 <section class="section" id="contact"><div class="wrap">
 <div class="contactpanel">
-<div><span class="kicker">Let's start a conversation</span><h2>Tell us what you're looking for.</h2><p>Share a few details and prepare an email enquiry to our recruitment team. Your email app will open with the details filled in, ready for you to send.</p><p><strong>Educators:</strong> tell us about your subject area and teaching experience.</p><p><strong>Schools:</strong> tell us about your location, vacancies and hiring timeline.</p>
+<div><span class="kicker">Let's start a conversation</span><h2>Tell us what you're looking for.</h2><p>Share a few details and send your enquiry directly to our recruitment team.</p><p><strong>Educators:</strong> tell us about your subject area and teaching experience.</p><p><strong>Schools:</strong> tell us about your location, vacancies and hiring timeline.</p>
 <p><strong>Email:</strong> <a href="mailto:info@charteredschoolsusa.org" style="color:#a8e4d7;text-decoration:underline">info@charteredschoolsusa.org</a></p><p class="formhint">Please do not include passport numbers, bank details or other sensitive personal information in this form.</p></div>
 <form id="enquiryForm">
 <div class="formgrid">
@@ -293,31 +293,38 @@ document.addEventListener('click', function(event) {
 (function () {
   const form = document.getElementById('enquiryForm');
   if (!form) return;
-  form.addEventListener('submit', function (event) {
+  form.addEventListener('submit', async function (event) {
     event.preventDefault();
     if (!form.reportValidity()) return;
-    const data = new FormData(form);
-    const subject = 'Website enquiry - Chartered Schools USA';
-    const body = [
-      'New enquiry from the Chartered Schools USA website',
-      '',
-      'Full name: ' + (data.get('fullName') || ''),
-      'Email: ' + (data.get('email') || ''),
-      'Enquirer type: ' + (data.get('audience') || ''),
-      'Area of interest: ' + (data.get('subject') || 'Not specified'),
-      '',
-      'Message:',
-      data.get('message') || ''
-    ].join('\\n');
-    const mailto = 'mailto:info@charteredschoolsusa.org?subject=' +
-      encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+    const button = document.getElementById('submitEnquiry');
     const status = document.getElementById('formStatus');
-    status.textContent = 'Your email app should open with the enquiry addressed to info@charteredschoolsusa.org. Please press Send there to deliver it.';
+    const data = Object.fromEntries(new FormData(form).entries());
+    button.disabled = true;
+    button.textContent = 'Sending…';
+    status.textContent = 'Sending your enquiry securely…';
     status.style.color = '#a8e4d7';
-    window.location.href = mailto;
+    try {
+      const response = await fetch('/api/enquiry', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.error || 'We could not send your enquiry. Please try again.');
+      status.textContent = 'Thank you. Your enquiry has been sent to our team.';
+      status.style.color = '#a8e4d7';
+      form.reset();
+    } catch (error) {
+      status.textContent = error.message || 'We could not send your enquiry. Please try again.';
+      status.style.color = '#ffb7b7';
+    } finally {
+      button.disabled = false;
+      button.innerHTML = 'Send my enquiry <span aria-hidden="true">→</span>';
+    }
   });
 })();
 </script>
+
 
 </body>
 </html>
