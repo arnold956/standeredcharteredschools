@@ -127,6 +127,7 @@
 <input type="hidden" name="_template" value="table">
 <input type="hidden" name="_captcha" value="false">
 <input type="hidden" name="_replyto" id="replyToAddress" value="">
+<input type="hidden" name="_url" value="https://charteredschoolsusa.org/">
 <input type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
 <div class="formgrid">
 <div class="field"><label for="fullName">Full name *</label><input autocomplete="name" id="fullName" name="fullName" placeholder="Your name" required=""></div>
@@ -266,7 +267,8 @@
      enquiryStatus.textContent = 'Thank you. Your enquiry has been accepted for email delivery to info@charteredschoolsusa.org.';
      enquiryForm.reset();
    } catch (error) {
-     enquiryStatus.textContent = 'We could not send your enquiry. Please try again or email info@charteredschoolsusa.org directly. If this is the first submission, check that inbox for FormSubmit’s activation email.';
+     const reason = error && error.message ? error.message : 'A network or email-service error occurred.';
+     enquiryStatus.textContent = 'Enquiry not sent: ' + reason + ' Please also check info@charteredschoolsusa.org for FormSubmit activation, including Spam/Junk.';
    } finally {
      enquiryPending = false;
      enquiryButton.disabled = false;
