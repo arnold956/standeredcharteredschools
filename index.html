@@ -122,8 +122,12 @@
 <div class="contactpanel">
 <div><span class="kicker">Let's start a conversation</span><h2>Tell us what you're looking for.</h2><p>Share a few details and send your enquiry directly to our recruitment team. Your message is delivered securely to our enquiries inbox.</p><p><strong>Educators:</strong> tell us about your subject area and teaching experience.</p><p><strong>Schools:</strong> tell us about your location, vacancies and hiring timeline.</p>
 <p><strong>Email:</strong> <a href="mailto:info@charteredschoolsusa.org" style="color:#a8e4d7;text-decoration:underline">info@charteredschoolsusa.org</a></p><p class="formhint">Please do not include passport numbers, bank details or other sensitive personal information in this form.</p></div>
-<form id="enquiryForm" action="/api/enquiry" method="POST">
-<input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
+<form id="enquiryForm" action="https://formsubmit.co/info@charteredschoolsusa.org" method="POST">
+<input type="hidden" name="_subject" value="New website enquiry - Chartered Schools USA">
+<input type="hidden" name="_template" value="table">
+<input type="hidden" name="_captcha" value="false">
+<input type="hidden" name="_next" value="https://charteredschoolsusa.org/?enquiry=sent#contact">
+<input type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
 <div class="formgrid">
 <div class="field"><label for="fullName">Full name *</label><input autocomplete="name" id="fullName" name="fullName" placeholder="Your name" required=""></div>
 <div class="field"><label for="email">Email address *</label><input autocomplete="email" id="email" name="email" placeholder="you@example.com" required="" type="email"></div>
@@ -226,37 +230,13 @@
  });
  document.getElementById('year').textContent = new Date().getFullYear();
 
- // Send enquiries through the same-origin server endpoint; SMTP credentials stay server-side.
- const enquiryForm = document.getElementById('enquiryForm');
+ // FormSubmit handles the form with a normal browser POST; no mailbox password is stored here.
  const enquiryStatus = document.getElementById('formStatus');
- const enquiryButton = document.getElementById('submitEnquiry');
- if (enquiryForm && enquiryStatus) {
-   enquiryForm.addEventListener('submit', async (event) => {
-     event.preventDefault();
-     if (!enquiryForm.reportValidity()) return;
-     const data = Object.fromEntries(new FormData(enquiryForm).entries());
-     enquiryButton.disabled = true;
-     enquiryButton.textContent = 'Sending…';
-     enquiryStatus.textContent = 'Sending your enquiry securely…';
-     enquiryStatus.style.color = '#a8e4d7';
-     try {
-       const response = await fetch('/api/enquiry', {
-         method: 'POST',
-         headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-         body: JSON.stringify(data)
-       });
-       const result = await response.json().catch(() => ({}));
-       if (!response.ok || !result.ok) throw new Error(result.error || 'We could not send your enquiry. Please try again.');
-       enquiryStatus.textContent = result.message || 'Thank you. Your enquiry has been sent.';
-       enquiryForm.reset();
-     } catch (error) {
-       enquiryStatus.textContent = error.message || 'We could not send your enquiry. Please email info@charteredschoolsusa.org directly.';
-       enquiryStatus.style.color = '#ffd0c5';
-     } finally {
-       enquiryButton.disabled = false;
-       enquiryButton.innerHTML = 'Send my enquiry <span aria-hidden="true">→</span>';
-     }
-   });
+ if (enquiryStatus && new URLSearchParams(location.search).get('enquiry') === 'sent') {
+   enquiryStatus.textContent = 'Thank you. Your enquiry has been submitted.';
+   enquiryStatus.style.color = '#a8e4d7';
+ }
+
  }
 
 </script>
