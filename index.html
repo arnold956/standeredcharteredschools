@@ -248,13 +248,19 @@
    replyToAddress.value = document.getElementById('email').value.trim();
 
    try {
+     // FormSubmit's AJAX endpoint expects a JSON request body.
+     const formData = new FormData(enquiryForm);
+     const payload = Object.fromEntries(formData.entries());
      const response = await fetch(enquiryForm.action, {
        method: 'POST',
-       body: new FormData(enquiryForm),
-       headers: { 'Accept': 'application/json' }
+       headers: {
+         'Content-Type': 'application/json',
+         'Accept': 'application/json'
+       },
+       body: JSON.stringify(payload)
      });
      const result = await response.json();
-     if (!response.ok || result.success === 'false' || result.success === false) {
+     if (!response.ok || (result.success !== true && result.success !== 'true')) {
        throw new Error(result.message || 'The email service did not accept the enquiry.');
      }
      enquiryStatus.textContent = 'Thank you. Your enquiry has been accepted for email delivery to info@charteredschoolsusa.org.';
